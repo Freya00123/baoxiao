@@ -43,6 +43,36 @@ button{cursor:pointer}
 .sec h2{margin:0 0 10px;font-size:20px}
 .muted{color:var(--mut);font-size:14px}
 .demo{background:var(--w);color:var(--wk);font-size:13px;padding:8px 18px}
+.welcome{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:calc(24px + env(safe-area-inset-top)) 26px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 30%,light-dark(#e6f7ef,#0b2a1d),var(--bg) 70%);text-align:center}
+.welcome svg.globe{width:min(78vw,300px);height:auto;overflow:visible}
+.welcome h1{margin:6px 0 0;font-size:30px;font-weight:800;letter-spacing:.02em}
+.welcome .wtag{color:var(--mut);font-size:14px;margin-bottom:14px}
+#wbody{width:100%;display:flex;flex-direction:column;align-items:center}
+.prog{width:100%;max-width:280px;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);border-radius:9px;transition:width .25s ease}
+.progt{font-size:13px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums}
+.choices{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.cont{display:block;width:100%;text-align:left;border:0;border-radius:20px;padding:14px 16px;background:#0b0f0d;color:#fff;min-height:64px}
+.cont small{display:block;opacity:.75;font-size:13px}.cont b{font-size:17px}
+.cont.pend{background:var(--w);color:var(--wk)}
+.linkbtn{border:0;background:none;color:var(--gk);font-weight:700;padding:10px;min-height:44px}
+.spin{transform-origin:150px 180px;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.walker{animation:bob .6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+.legA,.armB{transform-origin:150px 60px;animation:swing .6s ease-in-out infinite alternate}
+.legB,.armA{transform-origin:150px 60px;animation:swing .6s ease-in-out infinite alternate-reverse}
+.armA,.armB{transform-origin:150px 44px}
+@keyframes swing{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.cloud{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(16px)}}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.pill.act{background:light-dark(#d9f3e8,#0e3a2a);color:var(--gk)}.pill.end{background:var(--w);color:var(--wk)}.pill.done{background:var(--line);color:var(--mut)}
+.grp{font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 8px}
+.state{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.state.end{background:var(--w);color:var(--wk)}.state.done{background:light-dark(#d9f3e8,#0e3a2a);color:var(--gk)}
+.state button{border:0;border-radius:10px;background:rgba(0,0,0,.08);color:inherit;padding:8px 12px;font-weight:700;min-height:40px}
 </style>
 <div class="stage"><div class="phone" id="phone">
 <div class="bar" id="bar"><div class="row"><h1>出差报销</h1></div><div class="sub">正在载入…</div></div>
@@ -151,9 +181,62 @@ const cat=k=>CATS.find(c=>c.k===k)||CATS[6];
 const S={db:null,demo:false,loaded:false,
  trips:[],exps:[],tps:[],tripId:null,tab:'day',day:null,sheet:null};
 
+/* ---------- welcome globe ---------- */
+function deco(a,inner){return`<g transform="rotate(${a} 150 180)">${inner}</g>`} // drawn standing on top of globe (y=80)
+const TREE=`<rect x="148" y="62" width="4" height="20" fill="#7a4b2a"/><circle cx="150" cy="58" r="11" fill="#2fbf71"/><circle cx="143" cy="64" r="7" fill="#22a862"/>`;
+const PINE=`<rect x="148.5" y="70" width="3" height="12" fill="#7a4b2a"/><path d="M150 44 162 72H138z" fill="#1f9d5c"/>`;
+const TOWER=`<rect x="140" y="40" width="20" height="42" rx="2" fill="#5b7cfa"/><g fill="#dfe7ff"><rect x="144" y="46" width="4" height="5"/><rect x="152" y="46" width="4" height="5"/><rect x="144" y="56" width="4" height="5"/><rect x="152" y="56" width="4" height="5"/><rect x="144" y="66" width="4" height="5"/><rect x="152" y="66" width="4" height="5"/></g><rect x="149" y="32" width="2" height="8" fill="#5b7cfa"/>`;
+const HOUSE=`<rect x="138" y="62" width="24" height="20" fill="#ffd6e0"/><path d="M134 64 150 50 166 64z" fill="#e2557a"/><rect x="146" y="70" width="8" height="12" fill="#b0244a"/>`;
+const SHOP=`<rect x="136" y="58" width="28" height="24" fill="#ffb84d"/><path d="M134 58h32l-3-8h-26z" fill="#00a86b"/><rect x="141" y="64" width="18" height="10" fill="#fff5dc"/>`;
+const FLOWER=`<rect x="149" y="70" width="2" height="12" fill="#2fbf71"/><circle cx="150" cy="68" r="4" fill="#ff7aa2"/><circle cx="150" cy="68" r="1.6" fill="#ffd36b"/>`;
+const GATE=`<rect x="138" y="52" width="4" height="30" fill="#e2557a"/><rect x="158" y="52" width="4" height="30" fill="#e2557a"/><rect x="134" y="48" width="32" height="5" rx="2" fill="#b0244a"/><rect x="137" y="57" width="26" height="3" fill="#e2557a"/>`;
+function globeSvg(){
+ const items=[[0,TREE],[28,HOUSE],[55,FLOWER],[80,TOWER],[110,PINE],[140,SHOP],[168,FLOWER],[195,GATE],[225,TREE],[252,PINE],[282,HOUSE],[310,TOWER],[338,FLOWER]];
+ return`<svg class="globe" viewBox="0 0 300 300" role="img" aria-label="一个小人拖着行李箱走在转动的地球上">
+ <defs><clipPath id="gc"><circle cx="150" cy="180" r="100"/></clipPath></defs>
+ <g class="cloud" opacity=".9"><ellipse cx="62" cy="40" rx="22" ry="9" style="fill:light-dark(#fff,#1b3a2d)"/><ellipse cx="76" cy="34" rx="14" ry="9" style="fill:light-dark(#fff,#1b3a2d)"/><ellipse cx="236" cy="56" rx="18" ry="7" style="fill:light-dark(#fff,#1b3a2d)"/></g>
+ <g class="spin">
+  <circle cx="150" cy="180" r="100" fill="#3aa7e8"/>
+  <g clip-path="url(#gc)" fill="#33c27a">
+   <path d="M70 130c20-18 52-14 60 4s-8 30-28 30-46-14-32-34z"/><path d="M160 96c26 2 50 18 48 40s-26 22-40 12-30-50-8-52z"/>
+   <path d="M98 214c18-10 46-4 52 12s-14 34-34 30-34-32-18-42z"/><path d="M190 200c16-6 34 4 32 20s-22 30-36 20-10-34 4-40z"/>
+   <path d="M120 262c20-6 50-4 60 8l-60 10z"/>
+  </g>
+  <circle cx="150" cy="180" r="100" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="3"/>
+  ${items.map(([a,g])=>deco(a,g)).join('')}
+ </g>
+ <g class="walker">
+  <g stroke="#0b0f0d" stroke-width="5" stroke-linecap="round" fill="none">
+   <line class="legA" x1="150" y1="60" x2="150" y2="79"/><line class="legB" x1="150" y1="60" x2="150" y2="79"/>
+  </g>
+  <rect x="143" y="36" width="14" height="27" rx="7" fill="#00a86b"/>
+  <g stroke="#0b0f0d" stroke-width="4" stroke-linecap="round"><line class="armA" x1="150" y1="44" x2="150" y2="58"/></g>
+  <circle cx="150" cy="26" r="9" fill="#ffcfa8"/><path d="M141 24a9 9 0 0 1 18 0z" fill="#0b0f0d"/>
+  <line x1="150" y1="46" x2="134" y2="62" stroke="#0b0f0d" stroke-width="4" stroke-linecap="round"/>
+  <rect x="120" y="58" width="16" height="20" rx="3" fill="#ffd6e0" stroke="#b0244a" stroke-width="2"/><rect x="126" y="54" width="4" height="5" fill="#b0244a"/>
+ </g>
+</svg>`;
+}
+function renderWelcome(){
+ tabs(null);$('#sheet')?.remove();
+ let w=$('#welcome');if(!w){w=document.createElement('div');w.id='welcome';w.className='welcome';$('#phone').append(w);w.innerHTML=globeSvg()+'<h1>出差报销</h1><div class="wtag">记一笔，留凭证，回来一键出报销</div><div id="wbody"></div>'}
+ const body=$('#wbody');
+ if(!S.loaded){if(!$('#prog'))body.innerHTML='<div class="prog" id="prog"><i></i></div><div class="progt" id="progt">正在载入… 0%</div>';return}
+ const act=S.trips.filter(t=>st(t)==='active'&&!t.demo).sort((a,b)=>b.start.localeCompare(a.start));
+ const pend=S.trips.filter(t=>st(t)==='ended'&&!t.demo);
+ const tday=t=>{const d=today();if(d<t.start)return md(t.start)+' 出发';if(d>t.end)return '已过结束日期 '+md(t.end);return '第 '+(range(t.start,d).length)+' 天 · 今天 ¥'+f2(r2(S.exps.filter(e=>e.trip===t.id&&e.date===d).reduce((s,e)=>s+(rmb(e,t)||0),0)))};
+ body.innerHTML=`<div class="choices">
+  ${act.map(t=>`<button class="cont" data-go="${esc(t.id)}"><small>继续记录这个行程</small><b>${esc(t.name)}</b><small>${esc(t.region)} · ${tday(t)}</small></button>`).join('')}
+  ${pend.map(t=>`<button class="cont pend" data-go="${esc(t.id)}"><small>行程已结束，待生成报销</small><b>${esc(t.name)}</b></button>`).join('')}
+  <button class="btn" data-a="wnew">+ 新建我的行程报销</button>
+  ${S.trips.some(t=>!t.demo)?'<button class="linkbtn" data-a="wall">全部行程 ›</button>':'<button class="linkbtn" data-a="wdemo">先看一个示例 ›</button>'}
+ </div>`;
+}
+function setProg(p){const i=$('#prog i'),t=$('#progt');if(i)i.style.width=p+'%';if(t)t.textContent='正在载入… '+Math.round(p)+'%'}
+
 /* ---------- sample (shown only while nothing is saved) ---------- */
 function sample(){
- const t={id:'demo-trip',kind:'trip',name:'香港办公室 12月',region:'香港',cur:'HKD',start:'2026-12-14',end:'2026-12-16',rate:0.8558,rates:{},cap:200,demo:true};
+ const t={id:'demo-trip',kind:'trip',name:'香港办公室 12月',region:'香港',cur:'HKD',start:'2026-12-14',end:'2026-12-16',rate:0.8558,rates:{},cap:200,status:'active',demo:true};
  const e=(date,c,m,amt,o={})=>({id:uid(),kind:'exp',trip:t.id,date,cat:c,merchant:m,cur:o.cur||'HKD',amt,rmbPaid:o.rmb??null,receipt:[],pay:[],invoice:c==='rail',tp:o.tp||null,boxes:{},created:Date.now(),demo:true,_r:o.r,_p:o.p});
  const tps=[{id:'demo-tp1',kind:'tp',seller:'山东及时雨汽车科技',amount:88.36,cat:'local',file:null,demo:true},{id:'demo-tp2',kind:'tp',seller:'重庆喜行网络科技',amount:50.01,cat:null,file:null,demo:true}];
  const ex=[e('2026-12-14','rail','深圳北→香港西九龙',75,{cur:'CNY',p:1}),e('2026-12-14','local','港铁 家→公司',7.4,{p:1,tp:'demo-tp1'}),e('2026-12-14','meal','星巴克 观塘APM',84,{r:1,p:1}),e('2026-12-14','meal','寿司郎 观塘',113,{rmb:96.32,p:1}),e('2026-12-14','local','港铁 下班',7.4,{p:1,tp:'demo-tp1'}),
@@ -221,19 +304,24 @@ function sysRows(t=trip()){
 }
 
 /* ---------- rendering ---------- */
+const st=t=>t?.status||'active';
+const TABS={active:['day','tp','set'],ended:['day','tp','sum','set'],done:['day','tp','sum','set']};
 function render(){
+ if(S.screen==='welcome'){renderWelcome();return}
+ $('#welcome')?.remove();
  const t=trip();
  renderBar(t);
  if(!t){renderTrips();return}
+ if(!TABS[st(t)].includes(S.tab))S.tab='day';
  if(!S.day||S.day<t.start||S.day>t.end)S.day=t.start<=today()&&today()<=t.end?today():t.start;
  const v={day:renderDay,tp:renderTp,sum:renderSum,set:renderSet}[S.tab]||renderDay;
- $('#main').innerHTML=(S.demo?'<div class="demo">这是示例行程，看完后点右上角"行程"新建你自己的行程，示例不会保存。</div>':'')+v(t);
+ $('#main').innerHTML=(S.demo?'<div class="demo">这是示例行程，随便点，不会保存。点右上角"首页"回去新建你自己的行程。</div>':'')+v(t);
  tabs(t);snap();
 }
 function renderBar(t){
- $('#bar').innerHTML=t?`<div class="row"><h1>${esc(t.name)}</h1><button class="chipbtn" data-a="trips">行程</button></div>
-  <div class="sub">${esc(t.region)} · ${md(t.start)}–${md(t.end)} · 1 ${esc(t.cur)} = ${esc(t.rate||'?')} 元 · 合计 ¥${f2(sysRows(t).reduce((s,r)=>s+r.amt,0))}</div>`
- :`<div class="row"><h1>出差报销</h1></div><div class="sub">${S.db?'选一个行程，或新建一个':(S.loaded?'无法使用本地存储，数据不会保存':'正在载入…')}</div>`;
+ $('#bar').innerHTML=t?`<div class="row"><h1>${esc(t.name)}</h1><span style="display:flex;gap:6px;flex:none">${st(t)==='active'?'<button class="chipbtn" data-a="endtrip">结束行程</button>':''}<button class="chipbtn" data-a="trips">首页</button></span></div>
+  <div class="sub">${{active:'进行中',ended:'已结束',done:'已报销'}[st(t)]} · ${esc(t.region)} · ${md(t.start)}–${md(t.end)} · 1 ${esc(t.cur)} = ${esc(t.rate||'?')} 元 · 合计 ¥${f2(sysRows(t).reduce((s,r)=>s+r.amt,0))}</div>`
+ :`<div class="row"><h1>我的行程</h1></div><div class="sub">${S.db?'继续一个行程，或新建一个':(S.loaded?'无法使用本地存储，数据不会保存':'正在载入…')}</div>`;
 }
 function tabs(t){
  let el=$('#tabs');
@@ -241,16 +329,20 @@ function tabs(t){
  const ic={day:'<path d="M4 6h16M4 12h16M4 18h10"/>',tp:'<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/>',sum:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'};
  const nm={day:'每日',tp:'替票',sum:'生成报销',set:'行程设置'};
  if(!el){el=document.createElement('nav');el.id='tabs';el.className='tabs';$('#phone').append(el)}
- el.innerHTML=Object.keys(nm).map(k=>`<button data-tab="${k}" aria-current="${S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${nm[k]}</button>`).join('');
+ el.style.gridTemplateColumns=`repeat(${TABS[st(t)].length},minmax(0,1fr))`;
+ el.innerHTML=TABS[st(t)].map(k=>`<button data-tab="${k}" aria-current="${S.tab===k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${nm[k]}</button>`).join('');
  let fab=$('#fab');
  if(S.tab==='day'||S.tab==='tp'){if(!fab){fab=document.createElement('button');fab.id='fab';fab.className='fab';$('#phone').append(fab)}fab.textContent=S.tab==='tp'?'+ 登记替票':'+ 记一笔';fab.dataset.a=S.tab==='tp'?'newtp':'newexp'}
  else fab?.remove();
 }
 function renderTrips(){
  const ts=S.trips.slice().sort((a,b)=>b.start.localeCompare(a.start));
- $('#main').innerHTML=`<div class="sec"><h2>我的行程</h2>${ts.map(t=>{const n=S.exps.filter(e=>e.trip===t.id).length;return`<button class="trip" data-trip="${esc(t.id)}"><b>${esc(t.name)}</b><span class="muted">${esc(t.region)} · ${md(t.start)}–${md(t.end)} · ${n} 笔</span></button>`}).join('')||'<p class="muted">还没有行程。</p>'}
- <button class="btn" data-a="newtrip">+ 新建行程</button>${S.trips.length?'':'<button class="btn ghost" data-a="sample">先看一个示例</button>'}</div>
- <div class="sec"><h2>备份</h2><p class="muted">数据只存在这台手机上。建议每次出差结束导出一份备份，换手机或清理浏览器数据后可以导入恢复。</p>
+ const card=t=>{const n=S.exps.filter(e=>e.trip===t.id).length,tot=sysRows(t).reduce((s,r)=>s+r.amt,0);return`<button class="trip" data-trip="${esc(t.id)}"><b>${esc(t.name)}<span class="pill ${{active:'act',ended:'end',done:'done'}[st(t)]}">${{active:'进行中',ended:'待报销',done:'已报销'}[st(t)]}</span></b><span class="muted">${esc(t.region)} · ${md(t.start)}–${md(t.end)} · ${n} 笔 · ¥${f2(tot)}</span></button>`};
+ const g=(k,title)=>{const l=ts.filter(t=>st(t)===k);return l.length?`<div class="grp">${title}</div>${l.map(card).join('')}`:''};
+ $('#main').innerHTML=`<div class="sec"><button class="btn" data-a="newtrip">+ 新建我的行程报销</button>
+ ${g('active','进行中')}${g('ended','已结束 · 待生成报销')}${g('done','已报销')}
+ ${S.trips.length?'':'<p class="muted" style="margin-top:14px">还没有行程。</p><button class="btn ghost" data-a="sample">先看一个示例</button>'}</div>
+ <div class="sec"><h2>备份</h2><p class="muted">数据只存在这台手机上。建议每次出差结束导出一份备份，换手机或清理数据后可以导入恢复。</p>
  <button class="btn ghost" data-a="backup">导出备份</button><label class="btn ghost" style="text-align:center">导入备份<input type="file" accept=".json,application/json" data-up="restore" hidden></label></div>`;
  tabs(null);
 }
@@ -284,7 +376,8 @@ function renderSum(t){
  const w=[];ex.forEach(e=>{const i=issues(e);if(i.length)w.push(`${no[e.id]}. ${md(e.date)} ${esc(e.merchant||cat(e.cat).n)}：${i.join('、')}`)});
  rows.filter(r=>r.k==='tp').forEach(r=>{if(r.face<r.amt-0.005)w.push(`${esc(r.name)}：替票面额 ¥${f2(r.face)}，不够抵 ¥${f2(r.amt)}`)});
  S.tps.forEach(x=>{const u=tpUsed(x);if(u>(+x.amount||0)+0.005)w.push(`替票 ${esc(x.seller)} 面额 ¥${f2(x.amount)}，已分配 ¥${f2(u)}，超出`)});
- return`<div class="sec"><h2>报销系统明细行</h2>
+ const banner=st(t)==='done'?'<div class="state done"><span>已报销 ✓ 已归档</span><button data-a="undone">撤销</button></div>':'<div class="state end"><span>行程已结束，可以生成报销材料了</span><button data-a="reopen">重新打开</button></div>';
+ return`<div class="sec">${banner}<h2>报销系统明细行</h2>
  ${w.length?`<div class="warn"><b>还有 ${w.length} 项待处理</b><ul>${w.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'<div class="okbox">票据齐全，可以生成报销材料。</div>'}
  <table class="rows"><thead><tr><th>明细行</th><th>票据</th><th>申请付款</th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td><b>${esc(r.name)}</b><br><span class="muted">${r.items.length} 笔 · 编号 ${r.items.map(e=>no[e.id]).join('、')}</span></td><td class="muted">${r.k==='tp'?`${r.tps.length} 张替票 ¥${f2(r.face)}`:(r.c.k==='rail'?'车票（发票采集）':'小票（单行附件）')}</td><td>¥${f2(r.amt)}</td></tr>`).join('')}
@@ -294,7 +387,8 @@ function renderSum(t){
  ${rows.map((r,i)=>`<div class="dlrow"><div><b>${i+2}. 附件：${esc(r.name)}</b><div class="muted">${r.k==='tp'?'付款截图合集':'付款凭证 + 小票合集'}，上传到这一行的单行附件</div></div><button data-dl="row" data-i="${i}">PDF</button></div>`).join('')}
  <div class="dlrow"><div><b>${rows.length+2}. 小票汇总（打印用）</b><div class="muted">所有小票，红框 + 人民币金额，一页两张</div></div><button data-dl="rec">PDF</button></div>
  <div class="dlrow"><div><b>${rows.length+3}. 替票合集（打印用）</b><div class="muted">本行程用到的替票，原始大小</div></div><button data-dl="tp">PDF</button></div>
- <p class="muted">港币按行程设置里的汇率折算；微信、支付宝显示了人民币实付的，按实付金额。</p></div>`;
+ <p class="muted">港币按行程设置里的汇率折算；微信、支付宝显示了人民币实付的，按实付金额。</p>
+ ${st(t)==='ended'?'<button class="btn" data-a="markdone">报销已提交，标记为"已报销"</button>':''}</div>`;
 }
 function renderSet(t){
  const days=range(t.start,t.end);
@@ -304,6 +398,7 @@ function renderSet(t){
  <div class="two"><label class="f">默认汇率（1 ${esc(t.cur)} = ? 元）<input id="s_rate" inputmode="decimal" value="${esc(t.rate||'')}"></label><label class="f">每日餐费上限（元）<input id="s_cap" inputmode="decimal" value="${esc(t.cap??200)}"></label></div>
  ${t.cur==='CNY'?'':`<p class="hint">每天的中间价可以单独填（留空就用默认汇率）：</p><div class="two">${days.map(d=>`<label class="f">${md(d)}<input data-rate="${d}" inputmode="decimal" placeholder="${esc(t.rate||'')}" value="${esc(t.rates?.[d]||'')}"></label>`).join('')}</div>`}
  <button class="btn" data-a="saveset">保存设置</button>
+ ${st(t)==='active'?'<button class="btn ghost" data-a="endtrip">结束行程</button>':'<button class="btn ghost" data-a="reopen">重新打开行程，继续记录</button>'}
  <button class="btn danger" data-a="deltrip">删除这个行程</button></div>`;
 }
 
@@ -368,6 +463,17 @@ function boxEditor(i){
  w.addEventListener('pointerup',()=>{if(S.sheet.pend&&S.sheet.pend.w>0.02){(x.boxes??={})[id]=S.sheet.pend}st=null});
 }
 
+function openTrip(id){S.tripId=id;const t=trip();S.tab=st(t)==='active'?'day':'sum';S.day=null;render();$('#main').scrollTop=0}
+function endSheet(){
+ const t=trip(),ex=tripExps(t),no=numbered(t),tot=r2(sysRows(t).reduce((s,r)=>s+r.amt,0));
+ const w=[];ex.forEach(e=>{const i=issues(e);if(i.length)w.push(`${no[e.id]}. ${md(e.date)} ${esc(e.merchant||cat(e.cat).n)}：${i.join('、')}`)});
+ openSheet(`<h3>结束行程<button class="x" data-a="close" aria-label="关闭">×</button></h3>
+ <p><b>${esc(t.name)}</b><br><span class="muted">${md(t.start)}–${md(t.end)} · ${ex.length} 笔 · 合计 ¥${f2(tot)}</span></p>
+ ${w.length?`<div class="warn"><b>还有 ${w.length} 项没补齐</b>（结束后也可以继续补）<ul>${w.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'<div class="okbox">票据齐全。</div>'}
+ <p class="hint">结束后会进入"生成报销"。之后发现漏记了，也可以重新打开行程。</p>
+ <button class="btn" data-a="confirmend">确认结束，去生成报销</button><button class="btn ghost" data-a="close">还没结束</button>`);
+}
+
 /* ---------- files ---------- */
 const local={};
 const src=id=>local[id]||'';
@@ -411,7 +517,8 @@ document.addEventListener('click',async ev=>{
  const a=b.dataset.a;
  if(b.dataset.tab){S.tab=b.dataset.tab;render();$('#main').scrollTop=0;return}
  if(b.dataset.day){S.day=b.dataset.day;render();return}
- if(b.dataset.trip){S.tripId=b.dataset.trip;S.tab='day';S.day=null;render();return}
+ if(b.dataset.trip){openTrip(b.dataset.trip);return}
+ if(b.dataset.go){S.screen='app';openTrip(b.dataset.go);return}
  if(b.dataset.exp){expForm(S.exps.find(e=>e.id===b.dataset.exp));return}
  if(b.dataset.tp&&!b.dataset.dl){tpForm(S.tps.find(p=>p.id===b.dataset.tp));return}
  if(b.dataset.cat){const x=pullExp();x.cat=b.dataset.cat;x.invoice=b.dataset.cat==='rail';if(x.invoice)x.cur='CNY';drawExp();return}
@@ -422,10 +529,18 @@ document.addEventListener('click',async ev=>{
  switch(a){
   case'close':closeSheet();break;
   case'trips':if(S.demo)leaveDemo();S.tripId=null;closeSheet();render();break;
+  case'wnew':S.screen='app';S.tripId=null;render();tripForm();break;
+  case'wall':S.screen='app';S.tripId=null;render();break;
+  case'wdemo':S.screen='app';loadSample();render();break;
+  case'endtrip':endSheet();break;
+  case'confirmend':{const t=trip();t.status='ended';t.endedAt=Date.now();closeSheet();S.tab='sum';await put(t);render();$('#main').scrollTop=0;break}
+  case'reopen':{const t=trip();t.status='active';S.tab='day';await put(t);render();toast('已重新打开，可以继续记录');break}
+  case'markdone':if(twice('md','再点一次确认：已经在报销系统提交了')){const t=trip();t.status='done';t.doneAt=Date.now();await put(t);render();toast('已标记为已报销')}break;
+  case'undone':{const t=trip();t.status='ended';await put(t);render();break}
   case'sample':loadSample();render();break;
   case'newtrip':tripForm();break;
   case'savetrip':{const n=$('#t_name').value.trim(),s=$('#t_start').value,e=$('#t_end').value;if(!n||!s||!e||e<s){toast('请填写名称和正确的日期');break}
-   leaveDemo();const reg=S.sheet.region,t={id:uid(),kind:'trip',name:n,region:reg,cur:REG[reg],start:s,end:e,rate:+$('#t_rate').value||(REG[reg]==='CNY'?1:0),rates:{},cap:+$('#t_cap').value||0,created:Date.now()};
+   leaveDemo();const reg=S.sheet.region,t={id:uid(),kind:'trip',name:n,region:reg,cur:REG[reg],start:s,end:e,rate:+$('#t_rate').value||(REG[reg]==='CNY'?1:0),rates:{},cap:+$('#t_cap').value||0,status:'active',created:Date.now()};
    upsertLocal(t);S.tripId=t.id;S.tab='day';S.day=null;closeSheet();await put(t);render();break}
   case'newexp':expForm(null);break;
   case'backexp':{const x=S.sheet.x;S.sheet.pend=null;drawExp();break}
@@ -551,12 +666,19 @@ async function loadAll(){
  if(S.tripId&&!trip())S.tripId=null;
 }
 async function boot(){
- try{const v=JSON.parse(localStorage.getItem('bx-view')||'{}');if(v.tripId){S.tripId=v.tripId;S.tab=v.tab||'day';S.day=v.day}}catch{}
- render();
- try{await IDB.open();S.db=IDB;await loadAll();navigator.storage?.persist?.()}catch(err){toast('本地存储不可用：'+(err?.message||err))}
- S.loaded=true;
- if(S.db)gcBlobs().catch(()=>{});
- if(!S.trips.length){S.tripId=null;loadSample()}
+ S.screen='welcome';render();
+ const t0=Date.now(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+ let shown=0;const goTo=async p=>{while(shown<p){shown=Math.min(p,shown+4);setProg(shown);await wait(28)}};
+ try{
+  await goTo(15);await IDB.open();S.db=IDB;await goTo(35);
+  const docs=await IDB.all('docs');S.trips=docs.filter(d=>d.kind==='trip');S.exps=docs.filter(d=>d.kind==='exp');S.tps=docs.filter(d=>d.kind==='tp');
+  await goTo(55);
+  const keys=await IDB.keys('blobs');let n=0;
+  for(const k of keys){if(!local[k]){const b=await IDB.get('blobs',k);if(b)local[k]=URL.createObjectURL(b)}n++;setProg(shown=Math.max(shown,55+40*n/keys.length))}
+  navigator.storage?.persist?.();
+ }catch(err){toast('本地存储不可用：'+(err?.message||err))}
+ await goTo(100);const left=1400-(Date.now()-t0);if(left>0)await wait(left);
+ S.loaded=true;if(S.db)gcBlobs().catch(()=>{});
  render();
 }
 boot();
